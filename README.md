@@ -23,7 +23,7 @@ You'll only need Python 3 installed. No external libraries or packages are requi
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/Samus26-bit/GTN-Guess-the-number/
 ```
 
 Move into the project directory:
