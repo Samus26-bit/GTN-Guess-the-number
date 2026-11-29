@@ -44,7 +44,7 @@ On some systems, you might need to use `python3 main.py` instead.
 
 There are six difficulties to choose from, ranging from Very Easy to Impossible.
 
-The higher the difficulty, the larger the number range and the fewer attempts you get. Some difficulties are designed to be more forgiving, while others leave very little room for mistakes.
+The higher the difficulty, the larger the number range and the fewer attempts you get. Some difficulties are designed to be more forgiving, while others leave little room for mistakes.
 
 ## Achievements
 
