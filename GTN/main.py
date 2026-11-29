@@ -1,4 +1,4 @@
-# Read README.md and HOW_AI_WAS_USED.md first!
+# Read README.md and HOW_AI_IS_USED.md first!
 import random
 
 # ANSI-Escape-Codes as a variable
