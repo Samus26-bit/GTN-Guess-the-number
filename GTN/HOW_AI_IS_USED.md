@@ -1,4 +1,4 @@
-# How AI Was Used
+# How AI Is Used
 
 AI tools (specifically various models of ChatGPT) were used during the development of GTN as learning and development assistance.
 
