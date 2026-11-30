@@ -1,4 +1,4 @@
-# Read README.md and HOW_AI_IS_USED.md first!
+# Read README.md and HOW_AI_WAS_USED.md first!
 import random
 
 # ANSI-Escape-Codes as a variable
@@ -29,10 +29,6 @@ difficulty = "medium"
 max_number = 14
 attempts = 4
 difficulty_color = GREEN
-wins = 0
-losses = 0
-current_streak = 0
-highscore = 0
 unsaved_changes = False
 FIRST_WIN_DESCRIPTION = "Win your first game"
 WIN_10_DESCRIPTION = "Win 10 games"
@@ -42,29 +38,33 @@ first_win = False
 win_10 = False
 win_50 = False
 streak_5 = False
-DEBUG = True
+DEBUG = False
 
 def calculate_statistics():
     global wl_ratio
     global winrate
 
-    if losses == 0:
+    if player["losses"] == 0:
         wl_ratio = float(player["wins"])
     else:
-        wl_ratio = round(player["wins"] / losses, 2) # calculates win/loss ratio and rounds it up to two decimal places
+        wl_ratio = round(player["wins"] / player["losses"], 2) # calculates win/loss ratio and rounds it up to two decimal places
     
-    if (player["wins"] + losses) == 0:
+    if (player["wins"] + player["losses"]) == 0:
         winrate = 0.0  # set the winrate 0 if the user hasn't played before 
     else:
-        winrate = round((player["wins"] / (player["wins"] + losses)) * 100, 1) # calculates % and rounds it up to two decimal places
+        winrate = round((player["wins"] / (player["wins"] + player["losses"])) * 100, 1) # calculates % and rounds it up to two decimal places  
+
+def update_highscore():
+    if player["current_streak"] > player["highscore"]:
+        player["highscore"] = player["current_streak"]
 
 def save_game():
     calculate_statistics()
     with open("save_file.txt", "w") as file:
         file.write(str(player["wins"]) + "\n")
-        file.write(str(losses) + "\n")
-        file.write(str(current_streak) + "\n")
-        file.write(str(highscore) + "\n")
+        file.write(str(player["losses"]) + "\n")
+        file.write(str(player["current_streak"]) + "\n")
+        file.write(str(player["highscore"]) + "\n")
         file.write(difficulty + "\n") # "str" isn't needed here since difficulty is already a string
         # Achievement variables
         file.write(str(first_win) + "\n")
@@ -73,15 +73,15 @@ def save_game():
         file.write(str(streak_5) + "\n")
 
 def load_game():
-    global losses, highscore, current_streak, difficulty, difficulty_color, max_number, attempts, first_win, win_10, win_50, streak_5
+    global difficulty, difficulty_color, max_number, attempts, first_win, win_10, win_50, streak_5
     try:
         with open("save_file.txt", "r") as file:
             data = file.readlines()
     
             player["wins"] = int(data[0].strip())
-            losses = int(data[1].strip())
-            current_streak = int(data[2].strip())
-            highscore = int(data[3].strip())
+            player["losses"] = int(data[1].strip())
+            player["current_streak"] = int(data[2].strip())
+            player["highscore"] = int(data[3].strip())
             difficulty = data[4].strip()
             # Achievements
             first_win = data[5].strip() == "True"
@@ -101,7 +101,11 @@ def load_game():
                 difficulty_color, max_number, attempts = RED, 40, 2
             elif difficulty == "impossible":
                 difficulty_color, max_number, attempts = PURPLE, 95, 2
-
+            else:
+                print(f"{RED}Invalid difficulty in save file. Resetting to default.{RESET}")
+                difficulty = "medium"
+                difficulty_color, max_number, attempts = GREEN, 14, 4 # Reset to default values if the difficulty in the save file is invalid
+                
     except (FileNotFoundError, IndexError, ValueError):
         print(f"{RED}No save file found.{RESET}")
         pass
@@ -149,7 +153,7 @@ def unlock_achievements():
         print(f"{GREEN}Win 50 Games{RESET}")
         print("=================================")
         print()
-    if current_streak >= 5 and not streak_5:
+    if player["current_streak"] >= 5 and not streak_5:
         streak_5 = True
 
         print()
@@ -160,7 +164,6 @@ def unlock_achievements():
         print()
 
 def show_achievements():
-    global current_streak
     print("Achievements unlocked: \n")
     if first_win:
         print("🏆 First Win")
@@ -196,9 +199,6 @@ def show_achievements():
         print()
 
 def play_game():
-    global current_streak
-    global highscore
-    global losses
     global unsaved_changes
     while True:  # game loop
             print()
@@ -224,11 +224,10 @@ def play_game():
                 if guess == number:
                     print(f"{GREEN}Correct!{RESET}")
                     player["wins"] += 1
-                    current_streak += 1
+                    player["current_streak"] += 1
                     unsaved_changes = True
                     unlock_achievements()
-                    if current_streak > highscore:
-                        highscore = current_streak
+                    update_highscore()
                     break
                 else:
                     print(f"{RED}Wrong!{RESET}")
@@ -239,8 +238,8 @@ def play_game():
                     print(f"{attempts - i - 1} Attempts left.")
             else:
                 print(f"{RED}You lost!{RESET} The number was", number)
-                losses += 1
-                current_streak = 0
+                player["losses"] += 1
+                player["current_streak"] = 0
                 unsaved_changes = True
                 unlock_achievements()
             # play again
@@ -257,13 +256,13 @@ def show_statistics():
     calculate_statistics()
 
     print(
-    f"Games Played: {player['wins'] + losses}\n"
+    f"Games Played: {player['wins'] + player['losses']}\n"
     f"{GREEN}Wins: {player['wins']}{RESET} | "
-    f"{RED}Losses: {losses}{RESET}\n"
+    f"{RED}Losses: {player['losses']}{RESET}\n"
     "W/L Ratio:", wl_ratio,
     f"\nWinrate: {winrate}%\n"
-    f"Win Streak: {current_streak}\n"
-    f"Highscore: {highscore}"
+    f"Win Streak: {player['current_streak']}\n"
+    f"Highscore: {player['highscore']}"
     )
     print() # create distance
 
@@ -279,7 +278,7 @@ def show_difficulty():
         f"Unsaved Changes: {unsaved_changes}\n"
     )
 def debug_menu():
-    global losses, current_streak, highscore, first_win, win_10, win_50, streak_5, unsaved_changes
+    global first_win, win_10, win_50, streak_5, unsaved_changes
     while True:
         print("\n=== DEBUG MENU ===")
         command = input("Command: ").strip().lower()
@@ -291,19 +290,24 @@ def debug_menu():
             player["wins"] += 1
             unlock_achievements()
             print("+1 Win")
+            unsaved_changes = True
 
         elif command == "losses":
-            losses += 1
+            player["losses"] += 1
             print("+1 Loss")
+            unsaved_changes = True
 
         elif command == "streak":
-            current_streak += 1
+            player["current_streak"] += 1
             unlock_achievements()
+            update_highscore()
             print("+1 Streak")
+            unsaved_changes = True
 
         elif command == "highscore":
-            highscore += 1
+            player["highscore"] += 1
             print("+1 Highscore")
+            unsaved_changes = True
 
         elif command == "stats":
             show_statistics()
@@ -311,18 +315,18 @@ def debug_menu():
         elif command == "vars":
             print(f"""
             wins = {player['wins']}
-            losses = {losses}
-            current_streak = {current_streak}
-            highscore = {highscore}
+            losses = {player["losses"]}
+            current_streak = {player["current_streak"]}
+            highscore = {player["highscore"]}
             difficulty = {difficulty}
             unsaved_changes = {unsaved_changes}
             """)
         
         elif command == "reset":
             player["wins"] = 0
-            losses = 0
-            current_streak = 0
-            highscore = 0
+            player["losses"] = 0
+            player["current_streak"] = 0
+            player["highscore"] = 0
             unsaved_changes = True
 
             first_win = False
@@ -330,7 +334,7 @@ def debug_menu():
             win_50 = False
             streak_5 = False
 
-            print("Everything reset.")
+            print("Player Progress reset.")
 
         else:
             print("Unknown command.")
@@ -338,7 +342,7 @@ def debug_menu():
 def show_credits():
     print() # create distance
     print("Made by John Doe")
-    print("Release 1.0")
+    print("Release 1.1")
     print() # create distance
 
 def settings_menu():
@@ -356,6 +360,9 @@ def settings_menu():
         
         elif difficulty_input in DIFFICULTIES:
 
+            if difficulty_input != difficulty:
+                unsaved_changes = True
+            
             difficulty = difficulty_input
             
             current_difficulty = DIFFICULTIES[difficulty]
@@ -443,4 +450,3 @@ while True:
                 print(content)
         except FileNotFoundError:
             print(f"{RED}No save file found.{RESET}")
-            pass
