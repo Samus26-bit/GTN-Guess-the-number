@@ -80,7 +80,7 @@ GTN/
 
 ## What's Next?
 
-**Current version: Release 1.0**
+**Current version: Release 1.1**
 
 GTN is still a work in progress. There are a few things I'd like to improve as I continue learning Python.
 
@@ -103,5 +103,5 @@ I didn't start this project with the intention of creating anything particularly
 
 
 **Language:** Python  
-**Version:** 1.0
+**Version:** 1.1
 
